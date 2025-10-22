@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Mini Hub Interativo</title>
+<style>
+    :root {
+        --bg: #5c6983;
+        --card-bg: rgba(255,255,255,0.9);
+        --text: #222;
+        --btn: #0066ff;
+        --shadow: rgba(10,20,40,0.1);
+    }
+    body.dark {
+        --bg: #1b1f2a;
+        --card-bg: rgba(30,30,40,0.8);
+        --text: #f1f1f1;
+        --btn: #00bfff;
+        --shadow: rgba(255,255,255,0.1);
+    }
+
+    body {
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        transition: background 0.4s, color 0.4s;
+        overflow: hidden;
+    }
+
+    .card {
+        background: var(--card-bg);
+        backdrop-filter: blur(10px);
+        padding: 2rem;
+        border-radius: 20px;
+        box-shadow: 0 6px 30px var(--shadow);
+        text-align: center;
+        min-width: 300px;
+        transform: perspective(600px) rotateX(0deg);
+        transition: transform 0.5s;
+    }
+    .card:hover {
+        transform: perspective(600px) rotateX(5deg);
+    }
+
+    h1 {
+        margin: 0 0 1rem;
+        font-size: 2rem;
+        font-weight: 700;
+        animation: fadeIn 1s ease-in;
+    }
+
+    @keyframes fadeIn {
+        from {opacity: 0; transform: translateY(-10px);}
+        to {opacity: 1; transform: translateY(0);}
+    }
+
+    button {
+        margin: 0.3rem;
+        padding: 0.5rem 1rem;
+        border: none;
+        border-radius: 8px;
+        background: var(--btn);
+        color: #fff;
+        cursor: pointer;
+        font-size: 1rem;
+        transition: background 0.3s, transform 0.2s;
+    }
+    button:hover {
+        background: #0044aa;
+        transform: scale(1.05);
+    }
+
+    input {
+        margin: 0.5rem 0;
+        padding: 0.4rem;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        width: 80%;
+    }
+
+    footer {
+        position: fixed;
+        bottom: 10px;
+        font-size: 0.9rem;
+        color: #fff;
+        opacity: 0.8;
+    }
+
+    #clock, #counter, #motivation {
+        font-size: 0.9rem;
+        margin-top: 0.4rem;
+    }
+
+    canvas#particles {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        z-index: -1;
+    }
+</style>
+</head>
+<body>
+<canvas id="particles"></canvas>
+<div class="card">
+    <h1 id="greeting">Hello, World!</h1>
+    <input id="nameInput" type="text" placeholder="Digite seu nome" />
+    <div>
+        <button id="toggle">Trocar Saudação</button>
+        <button id="theme">Mudar Tema</button>
+        <button id="bg">Cor Aleatória</button>
+        <button id="copy">Copiar Texto</button>
+        <button id="fullscreen">Tela Cheia</button>
+        <button id="reset">Reiniciar</button>
+        <button id="access">Aumentar Fonte</button>
+    </div>
+    <div id="clock"></div>
+    <div id="counter">Cliques: 0</div>
+    <div id="motivation"></div>
+</div>
+
+<footer><strong>By Miguel Dala</strong></footer>
+
+<script>
+const greeting = document.getElementById('greeting');
+const nameInput = document.getElementById('nameInput');
+const btnToggle = document.getElementById('toggle');
+const btnTheme = document.getElementById('theme');
+const btnBg = document.getElementById('bg');
+const btnCopy = document.getElementById('copy');
+const btnFull = document.getElementById('fullscreen');
+const btnReset = document.getElementById('reset');
+const btnAccess = document.getElementById('access');
+const clock = document.getElementById('clock');
+const counter = document.getElementById('counter');
+const motivation = document.getElementById('motivation');
+let clicks = 0;
+let enlarged = false;
+let theme = localStorage.getItem('theme') || 'light';
+if (theme === 'dark') document.body.classList.add('dark');
+
+const messages = [
+    "Você é capaz de tudo!",
+    "Acredite no seu potencial!",
+    "Um passo de cada vez!",
+    "Seja a energia que quer atrair!",
+    "Grandes coisas começam pequeno."
+];
+
+// Som de clique
+const clickSound = new Audio("https://cdn.pixabay.com/download/audio/2022/03/15/audio_79f4b9.mp3?filename=click.mp3");
+
+// Mostrar hora em tempo real
+setInterval(()=>{
+    const now = new Date();
+    clock.textContent = now.toLocaleTimeString();
+},1000);
+
+// Alternar saudação
+btnToggle.onclick = () => {
+    clickSound.play();
+    const name = nameInput.value.trim() || "Carlos";
+    greeting.textContent = greeting.textContent.includes("Hello") ? `Olá, ${name}!` : "Hello, World!";
+    clicks++;
+    counter.textContent = "Cliques: " + clicks;
+    localStorage.setItem('greeting', greeting.textContent);
+};
+
+// Tema claro/escuro
+btnTheme.onclick = () => {
+    clickSound.play();
+    document.body.classList.toggle('dark');
+    theme = document.body.classList.contains('dark') ? 'dark' : 'light';
+    localStorage.setItem('theme', theme);
+};
+
+// Cor de fundo aleatória
+btnBg.onclick = () => {
+    clickSound.play();
+    const color = `hsl(${Math.random()*360}, 60%, 60%)`;
+    document.body.style.background = color;
+};
+
+// Copiar texto
+btnCopy.onclick = async () => {
+    clickSound.play();
+    await navigator.clipboard.writeText(greeting.textContent);
+    alert("Texto copiado!");
+};
+
+// Tela cheia
+btnFull.onclick = () => {
+    clickSound.play();
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+    else document.exitFullscreen();
+};
+
+// Resetar tudo
+btnReset.onclick = () => {
+    localStorage.clear();
+    location.reload();
+};
+
+// Acessibilidade (fonte maior)
+btnAccess.onclick = () => {
+    clickSound.play();
+    document.body.style.fontSize = enlarged ? "1rem" : "1.3rem";
+    enlarged = !enlarged;
+};
+
+// Frases motivacionais
+setInterval(()=>{
+    motivation.textContent = messages[Math.floor(Math.random()*messages.length)];
+},5000);
+
+// Partículas animadas simples
+const c = document.getElementById('particles');
+const ctx = c.getContext('2d');
+c.width = innerWidth;
+c.height = innerHeight;
+const particles = Array.from({length:50},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*2+1}));
+function animate(){
+    ctx.clearRect(0,0,c.width,c.height);
+    ctx.fillStyle='rgba(255,255,255,0.4)';
+    particles.forEach(p=>{
+        p.y+=0.3;
+        if(p.y>c.height) p.y=0;
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+        ctx.fill();
+    });
+    requestAnimationFrame(animate);
+}
+animate();
+
+// Mensagem de boas-vindas
+window.onload = () => {
+    alert("Bem-vindo ao Mini Hub Interativo!");
+};
+</script>
+</body>
+</html>
